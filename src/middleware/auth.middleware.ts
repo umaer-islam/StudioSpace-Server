@@ -184,8 +184,8 @@ export async function verifyStudioOwnership(
       return;
     }
 
-    // System-seeded studios lack hostId and are immutable
-    if (!studio.hostId) {
+    // System-seeded studios lack hostId, ownerEmail, hostEmail and are immutable
+    if (!studio.hostId && !studio.ownerEmail && !studio.hostEmail) {
       res.status(403).json({
         success: false,
         message: "System studio listings cannot be modified or deleted",
@@ -193,8 +193,13 @@ export async function verifyStudioOwnership(
       return;
     }
 
-    // Must be the owner
-    if (studio.hostId !== req.user.id) {
+    // Must be the owner (matched by user id, ownerEmail, or hostEmail)
+    const isOwner =
+      (Boolean(studio.hostId) && studio.hostId === req.user.id) ||
+      (Boolean(studio.ownerEmail) && Boolean(req.user.email) && studio.ownerEmail!.toLowerCase() === req.user.email.toLowerCase()) ||
+      (Boolean(studio.hostEmail) && Boolean(req.user.email) && studio.hostEmail!.toLowerCase() === req.user.email.toLowerCase());
+
+    if (!isOwner) {
       res.status(403).json({
         success: false,
         message: "You do not have permission to modify this studio listing",

@@ -25,6 +25,7 @@ export interface Studio {
   hostId?: string;
   hostName: string;
   hostEmail: string;
+  ownerEmail?: string;
   rating: number;
   reviewCount: number;
   status: StudioStatus;
@@ -47,6 +48,7 @@ export interface CreateStudioInput {
   hostId?: string;
   hostName?: string;
   hostEmail?: string;
+  ownerEmail?: string;
   rating?: number;
   reviewCount?: number;
   status?: StudioStatus;
@@ -65,12 +67,14 @@ export interface UpdateStudioInput {
   overview?: string;
   hostName?: string;
   hostEmail?: string;
+  ownerEmail?: string;
   status?: StudioStatus;
 }
 
 export interface StudioQueryFilters {
   search?: string;
   category?: string;
+  ownerEmail?: string;
   minPrice?: number;
   maxPrice?: number;
   sort?: "newest" | "rating" | "price_asc" | "price_desc";
@@ -131,6 +135,10 @@ export function validateCreateStudio(body: unknown): {
     errors.push("Field 'hostEmail' must be a valid email address if provided");
   }
 
+  if (b.ownerEmail !== undefined && (typeof b.ownerEmail !== "string" || !emailRegex.test(b.ownerEmail.trim()))) {
+    errors.push("Field 'ownerEmail' must be a valid email address if provided");
+  }
+
   if (b.amenities !== undefined && (!Array.isArray(b.amenities) || !b.amenities.every(a => typeof a === "string"))) {
     errors.push("Field 'amenities' must be an array of strings if provided");
   }
@@ -157,6 +165,7 @@ export function validateCreateStudio(body: unknown): {
     hostId: typeof b.hostId === "string" && b.hostId.trim() ? b.hostId.trim() : undefined,
     hostName: typeof b.hostName === "string" && b.hostName.trim() ? b.hostName.trim() : undefined,
     hostEmail: typeof b.hostEmail === "string" && b.hostEmail.trim() ? b.hostEmail.trim().toLowerCase() : undefined,
+    ownerEmail: typeof b.ownerEmail === "string" && b.ownerEmail.trim() ? b.ownerEmail.trim().toLowerCase() : (typeof b.hostEmail === "string" && b.hostEmail.trim() ? b.hostEmail.trim().toLowerCase() : undefined),
     rating: typeof b.rating === "number" && !isNaN(b.rating) ? Math.min(5, Math.max(0, b.rating)) : 5.0,
     reviewCount: typeof b.reviewCount === "number" && !isNaN(b.reviewCount) ? Math.max(0, b.reviewCount) : 0,
     status: (b.status as StudioStatus) || "active",
@@ -280,6 +289,15 @@ export function validateUpdateStudio(body: unknown): {
     }
   }
 
+  if (b.ownerEmail !== undefined) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (typeof b.ownerEmail !== "string" || !emailRegex.test(b.ownerEmail.trim())) {
+      errors.push("Field 'ownerEmail' must be a valid email address");
+    } else {
+      validated.ownerEmail = b.ownerEmail.trim().toLowerCase();
+    }
+  }
+
   if (b.status !== undefined) {
     if (!["active", "inactive", "maintenance"].includes(String(b.status))) {
       errors.push("Field 'status' must be one of: 'active', 'inactive', 'maintenance'");
@@ -298,6 +316,7 @@ export function validateUpdateStudio(body: unknown): {
 export function parseStudioFilters(query: Record<string, unknown>): StudioQueryFilters {
   const search = typeof query.search === "string" && query.search.trim() ? query.search.trim() : undefined;
   const category = typeof query.category === "string" && query.category.trim() ? query.category.trim() : undefined;
+  const ownerEmail = typeof query.ownerEmail === "string" && query.ownerEmail.trim() ? query.ownerEmail.trim().toLowerCase() : undefined;
 
   let minPrice: number | undefined;
   if (query.minPrice !== undefined && query.minPrice !== "") {
@@ -341,6 +360,7 @@ export function parseStudioFilters(query: Record<string, unknown>): StudioQueryF
   return {
     search,
     category,
+    ownerEmail,
     minPrice,
     maxPrice,
     sort,

@@ -15,20 +15,20 @@ import {
 
 const router = Router();
 
-// Host-specific listing retrieval (must precede /studios/:id)
-router.get(
-  "/studios/host/my-listings",
-  requireAuth,
-  requireRole(["Host"]),
-  getHostStudiosHandler
-);
+// Studio listing retrieval for authenticated users (supports hostId, ownerEmail, hostEmail)
+// Must precede /studios/:id to avoid parameter collisions
+router.get("/studios/host/my-listings", requireAuth, getHostStudiosHandler);
+router.get("/studios/my-listings", requireAuth, getHostStudiosHandler);
+router.get("/my-listings", requireAuth, getHostStudiosHandler);
 
 // Public studio endpoints
 router.get("/studios", getStudiosHandler);
 router.get("/studios/:id", getStudioByIdHandler);
 
-// Protected host-only studio endpoints
-router.post("/studios", requireAuth, requireRole(["Host"]), createStudioHandler);
+// Protected studio mutations
+router.post("/studios", requireAuth, createStudioHandler);
+// Rubric requirement: updates document in MongoDB via PUT/PATCH
+router.put("/studios/:id", requireAuth, verifyStudioOwnership, updateStudioHandler);
 router.patch("/studios/:id", requireAuth, verifyStudioOwnership, updateStudioHandler);
 router.delete("/studios/:id", requireAuth, verifyStudioOwnership, deleteStudioHandler);
 

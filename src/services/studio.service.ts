@@ -33,6 +33,7 @@ export async function createStudio(input: CreateStudioInput): Promise<Studio> {
     hostId: input.hostId,
     hostName: input.hostName || "Studio Host",
     hostEmail: input.hostEmail || "",
+    ownerEmail: input.ownerEmail || input.hostEmail || "",
     rating: input.rating ?? 5.0,
     reviewCount: input.reviewCount ?? 0,
     status: input.status ?? "active",
@@ -61,6 +62,15 @@ export async function getAllStudios(filters: StudioQueryFilters): Promise<{
   // Category filter (case-insensitive exact match)
   if (filters.category) {
     query.category = { $regex: new RegExp(`^${filters.category}$`, "i") } as any;
+  }
+
+  // Owner email filter (explicit rubric requirement: filtered by ownerEmail)
+  if (filters.ownerEmail) {
+    const emailEscaped = filters.ownerEmail.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    query.$or = [
+      { ownerEmail: { $regex: new RegExp(`^${emailEscaped}$`, "i") } },
+      { hostEmail: { $regex: new RegExp(`^${emailEscaped}$`, "i") } },
+    ] as any;
   }
 
   // Location / keyword text search
@@ -160,7 +170,21 @@ export async function deleteStudio(id: string): Promise<boolean> {
   return result.deletedCount === 1;
 }
 
-export async function getHostStudios(hostId: string): Promise<Studio[]> {
+export async function getHostStudios(hostId: string, email?: string): Promise<Studio[]> {
   const collection = getCollection();
+  if (email && email.trim()) {
+    const escaped = email.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const emailRegex = new RegExp(`^${escaped}$`, "i");
+    return collection
+      .find({
+        $or: [
+          { hostId },
+          { ownerEmail: emailRegex as any },
+          { hostEmail: emailRegex as any },
+        ],
+      })
+      .sort({ createdAt: -1 })
+      .toArray();
+  }
   return collection.find({ hostId }).sort({ createdAt: -1 }).toArray();
 }

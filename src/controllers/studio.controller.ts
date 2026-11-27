@@ -93,6 +93,7 @@ export async function createStudioHandler(
       hostId: req.user?.id,
       hostName: req.user?.name || validation.value.hostName || "Studio Host",
       hostEmail: req.user?.email || validation.value.hostEmail || "",
+      ownerEmail: req.user?.email || validation.value.ownerEmail || validation.value.hostEmail || "",
     };
 
     const created = await createStudio(studioInput);
@@ -200,7 +201,13 @@ export async function getHostStudiosHandler(
       return;
     }
 
-    const studios = await getHostStudios(hostId);
+    // Support query param ownerEmail or fallback to authenticated user's email
+    const queryEmail =
+      typeof req.query.ownerEmail === "string" && req.query.ownerEmail.trim()
+        ? req.query.ownerEmail.trim()
+        : req.user?.email;
+
+    const studios = await getHostStudios(hostId, queryEmail);
     res.status(200).json({
       success: true,
       data: studios,
