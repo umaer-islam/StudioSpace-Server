@@ -9,6 +9,9 @@ import bookingRoutes from "./routes/booking.routes.js";
 
 const app = express();
 
+// Enable reverse proxy trust (Cloudflare, Render, Vercel) for accurate client IPs, HTTPS protocols, and secure cookies
+app.set("trust proxy", 1);
+
 // 1. CORS configuration
 app.use(
   cors({

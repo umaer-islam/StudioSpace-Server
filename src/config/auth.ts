@@ -37,6 +37,13 @@ export const auth = betterAuth({
     env.CLIENT_URL,
     ...(env.NODE_ENV === "development" ? ["http://localhost:3000", "http://localhost:5000"] : []),
   ],
+  account: {
+    accountLinking: {
+      enabled: true,
+    },
+    // Allow state verification via database lookup across reverse proxies (Render <-> Vercel)
+    skipStateCookieCheck: true,
+  },
   user: {
     additionalFields: {
       role: {
