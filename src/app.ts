@@ -27,6 +27,21 @@ app.all("/api/auth/*", toNodeHandler(auth));
 app.use(express.json());
 
 // 4. Application routes
+app.get("/", (_req: Request, res: Response) => {
+  res.status(200).json({
+    status: "healthy",
+    service: "StudioSpace Backend API",
+    version: "1.0.0",
+    developer: "Umaer Islam (umaerislam.com)",
+    endpoints: {
+      health: "/api/health",
+      studios: "/api/studios",
+      bookings: "/api/bookings",
+      auth: "/api/auth",
+    },
+  });
+});
+
 app.use("/api", healthRoutes);
 app.use("/api", studioRoutes);
 app.use("/api", bookingRoutes);
