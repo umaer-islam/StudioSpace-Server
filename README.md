@@ -93,3 +93,12 @@ High-performance Express REST API for the StudioSpace creative workspace marketp
    ```bash
    npm run dev
    ```
+
+---
+
+## 👨‍💻 Developer & Engineering Credentials
+
+**Lead Engineer & Architect:** [Umaer Islam](https://umaerislam.com)  
+- **Portfolio & Case Studies:** [https://umaerislam.com](https://umaerislam.com)  
+- **GitHub:** [https://github.com/umaer-islam](https://github.com/umaer-islam)  
+- **Specialization:** High-performance full-stack architectures, atomic concurrency locking, type-safe API designs with Node.js/TypeScript, and scalable MongoDB database engineering.
