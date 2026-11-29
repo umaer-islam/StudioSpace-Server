@@ -37,13 +37,14 @@ export async function connectToDatabase(): Promise<Db> {
 
   try {
     const uri = sanitizeMongoUri(env.MONGODB_URI);
-    client = new MongoClient(uri, {
+    const clientOptions: any = {
       serverApi: {
         version: ServerApiVersion.v1,
         strict: true,
         deprecationErrors: true,
       },
-    });
+    };
+    client = new MongoClient(uri, clientOptions);
 
     await client.connect();
     dbInstance = client.db(env.DB_NAME);
