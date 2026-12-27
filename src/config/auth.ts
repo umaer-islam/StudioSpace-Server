@@ -40,9 +40,16 @@ export const auth = betterAuth({
   account: {
     accountLinking: {
       enabled: true,
+      trustedProviders: ["google"],
+      // Email/password signups do not run email verification in this app,
+      // so existing unverified accounts must be allowed to link with Google.
+      requireLocalEmailVerified: false,
     },
     // Allow state verification via database lookup across reverse proxies (Render <-> Vercel)
     skipStateCookieCheck: true,
+  },
+  onAPIError: {
+    errorURL: `${env.CLIENT_URL}/login`,
   },
   user: {
     additionalFields: {
